@@ -35,6 +35,10 @@ section h2{margin:0 0 10px;font-size:19px;color:var(--gold2)}
 .note{color:var(--mut);font-size:13px;margin:0 2px 8px}
 footer{max-width:720px;margin:24px auto 0;padding:0 16px;color:var(--mut);font-size:12px;text-align:center;line-height:1.5}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(72px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:none}
+#sent{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:31;max-width:696px;margin:0 auto;display:none;align-items:center;gap:10px;background:#1e1e1e;color:#fff;border:1px solid var(--gold);border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#sent span{flex:1}
+#sent button{border:0;border-radius:10px;background:var(--gold);color:#241403;font-weight:800;padding:9px 12px;cursor:pointer}
+#sent #sentx{background:transparent;color:#aaa;padding:6px 8px;font-size:18px}
 #bar button{display:flex;width:100%;max-width:720px;margin:0 auto;justify-content:space-between;align-items:center;border:0;border-radius:14px;background:var(--gold);color:#241403;font-size:17px;font-weight:800;padding:15px 18px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:none}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;border-top:2px solid var(--gold);padding:16px 14px calc(80px + env(safe-area-inset-bottom));display:none;max-width:720px;margin:0 auto}
@@ -73,6 +77,7 @@ textarea.f{min-height:60px;resize:vertical}
 </footer>
 
 <div id="bar"><button id="barbtn"></button></div>
+<div id="sent" role="status"><span>✅ Pedido enviado. O WhatsApp não abriu?</span><button id="restore">Restaurar</button><button id="sentx" aria-label="Fechar">✕</button></div>
 <div id="ov"></div>
 <div id="sheet" role="dialog" aria-modal="true">
   <h3><span>Seu pedido</span><button id="close" aria-label="Fechar">×</button></h3>
@@ -200,6 +205,7 @@ function change(id,d){
   const q = (cart[id]?.q||0)+d;
   if(q<=0) delete cart[id]; else cart[id] = {q, o:cart[id]?.o||""};
   save(); renderCtl(id); updateBar(); if($("#sheet").style.display==="block") renderCart();
+  if(d>0 && $("#sent").style.display==="flex") hideSent();
 }
 document.addEventListener("click",e=>{
   const b = e.target.closest("[data-a]"); if(!b) return;
@@ -283,8 +289,35 @@ $("#send").onclick = async ()=>{
   }
   if(WHATSAPP_NUMBER.replace(/\D/g,"").replace(/^0+$/,"")===""){ err.textContent="Configuração pendente: número de WhatsApp do estabelecimento não definido."; return; }
   localStorage.setItem("bigodes_name",name);
-  window.location.href = "https://wa.me/"+WHATSAPP_NUMBER.replace(/\D/g,"")+"?text="+encodeURIComponent(buildMessage(name,spot,t));
+  const url = "https://wa.me/"+WHATSAPP_NUMBER.replace(/\D/g,"")+"?text="+encodeURIComponent(buildMessage(name,spot,t));
+  clearAfterSend();
+  window.location.href = url;
 };
+
+/* ============ LIMPEZA APÓS ENVIO ============ */
+// O carrinho é esvaziado ao enviar; uma cópia fica 30 min para "Restaurar" caso o WhatsApp não abra.
+const LAST_TTL = 30*60*1000;
+function clearAfterSend(){
+  try{ localStorage.setItem("bigodes_last",JSON.stringify({at:Date.now(),cart})); }catch(e){}
+  const ids=Object.keys(cart); cart={}; save(); ids.forEach(renderCtl); updateBar(); closeSheet();
+  $("#ageok").checked=false;
+  $("#sent").style.display="flex";
+}
+function hideSent(){ $("#sent").style.display="none"; try{localStorage.removeItem("bigodes_last")}catch(e){} }
+$("#sentx").onclick = hideSent;
+$("#restore").onclick = ()=>{
+  let last=null; try{ last=JSON.parse(localStorage.getItem("bigodes_last")||"null"); }catch(e){}
+  hideSent();
+  if(!last||!last.cart) return;
+  for(const k of Object.keys(last.cart)) if(byId[k]) cart[k]=last.cart[k];
+  save(); Object.keys(cart).forEach(renderCtl); updateBar(); openSheet();
+};
+(()=>{ // ao voltar para o site: mostra a opção de restaurar se o envio foi há pouco e o carrinho está vazio
+  let last=null; try{ last=JSON.parse(localStorage.getItem("bigodes_last")||"null"); }catch(e){}
+  if(!last) return;
+  if(Date.now()-last.at>LAST_TTL || Object.keys(cart).length){ hideSent(); return; }
+  $("#sent").style.display="flex";
+})();
 function buildMessage(name,spot,t){
   const L=[];
   L.push(`*Novo pedido — ${STORE_NAME}*`);
