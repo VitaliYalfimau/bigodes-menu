@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1412">
+<title>Bigode's Conveniência — Cardápio</title>
+<style>
+:root{--bg:#1a1412;--card:#2a1c18;--card2:#34221c;--line:#4a3328;--gold:#f2a93b;--gold2:#ffd27a;--red:#8d1f1f;--txt:#f6eee6;--mut:#b8a597;--ok:#25d366}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
+header{padding:18px 16px 10px;text-align:center;background:linear-gradient(#2b1a14,var(--bg))}
+header h1{margin:0;font-size:26px;letter-spacing:.5px;color:var(--gold)}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;color:var(--txt);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+nav a.on{background:var(--gold);color:#241403;border-color:var(--gold);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:0 12px}
+section{padding-top:18px;scroll-margin-top:58px}
+section h2{margin:0 0 10px;font-size:19px;color:var(--gold2)}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.item .t{flex:1;min-width:0}
+.item .n{font-weight:700;font-size:16px}
+.item .d{color:var(--mut);font-size:13px;margin-top:3px;line-height:1.35}
+.item .p{color:var(--gold);font-weight:700;margin-top:6px}
+.item.off{opacity:.75}
+.item.off .p{color:var(--mut);font-weight:500;font-size:13px}
+.ctl{display:flex;align-items:center;gap:10px;flex:none}
+.ctl button{width:38px;height:38px;border-radius:50%;border:0;font-size:22px;font-weight:700;background:var(--gold);color:#241403;cursor:pointer}
+.ctl button.m{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.ctl span{min-width:18px;text-align:center;font-weight:700}
+.add{padding:10px 16px;border-radius:999px;border:0;background:var(--gold);color:#241403;font-weight:700;font-size:14px;cursor:pointer}
+.note{color:var(--mut);font-size:13px;margin:0 2px 8px}
+footer{max-width:720px;margin:24px auto 0;padding:0 16px;color:var(--mut);font-size:12px;text-align:center;line-height:1.5}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);display:none}
+#bar button{display:flex;width:100%;max-width:720px;margin:0 auto;justify-content:space-between;align-items:center;border:0;border-radius:14px;background:var(--gold);color:#241403;font-size:17px;font-weight:800;padding:15px 18px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:none}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;border-top:2px solid var(--gold);padding:16px 14px calc(18px + env(safe-area-inset-bottom));display:none;max-width:720px;margin:0 auto}
+#sheet h3{margin:0 0 10px;color:var(--gold2);display:flex;justify-content:space-between;align-items:center}
+#sheet h3 button{background:none;border:0;color:var(--mut);font-size:28px;cursor:pointer;line-height:1}
+.line{border-bottom:1px solid var(--line);padding:10px 0}
+.line .r{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.line .nm{font-weight:600}
+.line input{width:100%;margin-top:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:14px}
+.sum{padding:12px 0;font-size:15px}
+.sum div{display:flex;justify-content:space-between;padding:3px 0;color:var(--mut)}
+.sum .tot{color:var(--txt);font-size:19px;font-weight:800;padding-top:8px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.f{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px;font-family:inherit}
+textarea.f{min-height:60px;resize:vertical}
+.gps{width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1px dashed var(--gold);background:transparent;color:var(--gold2);font-size:15px;font-weight:600;cursor:pointer}
+.gps.ok{border-style:solid;border-color:var(--ok);color:var(--ok)}
+#gpsmsg{font-size:13px;color:var(--mut);margin-top:6px;min-height:18px}
+.age{display:none;margin-top:12px;font-size:14px}
+.age input{width:auto;margin-right:8px;transform:scale(1.3)}
+#send{width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;background:var(--ok);color:#06210f;font-size:17px;font-weight:800;cursor:pointer}
+#err{color:#ff8a80;font-size:14px;margin-top:10px;min-height:18px}
+.clear{background:none;border:0;color:var(--mut);text-decoration:underline;margin-top:10px;cursor:pointer;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>BIGODE'S CONVENIÊNCIA</h1>
+  <p>Bebidas geladas, momentos incríveis!</p>
+</header>
+<nav id="nav"></nav>
+<main id="menu"></main>
+<footer>
+  Cobramos 10% de taxa de serviço. Aceitamos Pix e cartões.<br>
+  Proibida a venda de bebidas alcoólicas para menores de 18 anos. Se beber, não dirija.
+</footer>
+
+<div id="bar"><button id="barbtn"></button></div>
+<div id="ov"></div>
+<div id="sheet" role="dialog" aria-modal="true">
+  <h3><span>Seu pedido</span><button id="close" aria-label="Fechar">×</button></h3>
+  <div id="lines"></div>
+  <div class="sum" id="sum"></div>
+
+  <label for="name">Seu nome *</label>
+  <input class="f" id="name" autocomplete="name" placeholder="Como podemos te chamar?">
+
+  <label for="spot">Onde você está na praia? *</label>
+  <input class="f" id="spot" placeholder="Ex.: guarda-sol azul, mesa 5, perto da escada 2">
+
+  <label>Localização GPS (ajuda a te encontrar)</label>
+  <button class="gps" id="gps" type="button">📍 Compartilhar minha localização</button>
+  <div id="gpsmsg"></div>
+
+  <label for="obs">Observações do pedido</label>
+  <textarea class="f" id="obs" placeholder="Ex.: sem gelo, troco para R$ 100..."></textarea>
+
+  <div class="age" id="age"><label style="display:flex;align-items:center;margin:0;color:var(--txt)"><input type="checkbox" id="ageok">Confirmo que tenho 18 anos ou mais (pedido com bebida alcoólica).</label></div>
+
+  <div id="err"></div>
+  <button id="send" type="button">Enviar pedido no WhatsApp</button>
+  <div style="text-align:center"><button class="clear" id="clear" type="button">Esvaziar carrinho</button></div>
+</div>
+
+<script>
+/* ============ CONFIGURAÇÃO ============ */
+const WHATSAPP_NUMBER = "5548991595193"; // <-- número do WhatsApp do estabelecimento: código do país + DDD + número, só dígitos (ex.: 5547999999999)
+const SERVICE_RATE = 0.10;               // taxa de serviço (10% conforme o cardápio)
+const STORE_NAME = "Bigode's Conveniência";
+
+/* ============ CARDÁPIO ============ */
+// alc:true = contém bebida alcoólica; ask:"..." = campo de escolha (sabor/marca) no carrinho
+const MENU = [
+ {id:"esp",title:"Combos Especiais",icon:"🥃",items:[
+  {id:"c1",n:"Bigode Clássico",d:"Whisky Passport + Gelo 3 kg + Energético Baly 2 L (sabores)",p:110,alc:1,ask:"Sabor do Baly"},
+  {id:"c2",n:"Bigode Tropical",d:"Gin Gordon's + Gelo 3 kg + Energético Baly 2 L (sabores)",p:130,alc:1,ask:"Sabor do Baly"},
+  {id:"c3",n:"Bigode Mix",d:"Vodka Smirnoff + Gelo 3 kg + Energético Baly 2 L (sabores)",p:95,alc:1,ask:"Sabor do Baly"}]},
+ {id:"cer",title:"Combos de Cerveja",icon:"🍺",items:[
+  {id:"b1",n:"Bigode Gelado",d:"8 cervejas lata — Brahma ou Skol",p:50,alc:1,ask:"Marca: Brahma ou Skol?"},
+  {id:"b2",n:"Bigode Resenha",d:"8 cervejas long neck — Stella ou Budweiser",p:90,alc:1,ask:"Marca: Stella ou Budweiser?"},
+  {id:"b3",n:"Bigode Premium",d:"8 cervejas long neck — Corona ou Heineken",p:120,alc:1,ask:"Marca: Corona ou Heineken?"},
+  {id:"b4",n:"Reposição de gelo do balde",d:"",p:5}]},
+ {id:"fra",title:"Combos de Frango",icon:"🍗",items:[
+  {id:"f1",n:"Combo Básico",d:"Frango assado inteiro + Refrigerante 2 L (sabores)",p:100,ask:"Sabor do refrigerante"},
+  {id:"f2",n:"Combo Especial",d:"Frango assado inteiro + Farofa + Maionese + Refrigerante 2 L",p:180,ask:"Sabor do refrigerante"},
+  {id:"f3",n:"Combo Família",d:"Frango assado inteiro + Farofa + Maionese + Batata frita + Refrigerante 2 L (sabores) + Fardo com 12 cervejas Brahma ou Skol",p:260,alc:1,ask:"Refrigerante (sabor) e cerveja (Brahma ou Skol)"}]},
+ {id:"beb",title:"Bebidas Individuais",icon:"🧊",items:[
+  {id:"d1",n:"Cerveja lata 350 ml",d:"Brahma, Skol e outras",p:6,alc:1,ask:"Qual marca?"},
+  {id:"d2",n:"Cerveja lata 350 ml",d:"Amstel, Original e outras",p:6.5,alc:1,ask:"Qual marca?"},
+  {id:"d3",n:"Cerveja long neck 330 ml",d:"Budweiser, Stella e outras",p:10,alc:1,ask:"Qual marca?"},
+  {id:"d4",n:"Cerveja long neck 330 ml",d:"Corona, Heineken e outras",p:14,alc:1,ask:"Qual marca?"},
+  {id:"d5",n:"Refrigerante lata 350 ml",d:"",p:8,ask:"Sabor"},
+  {id:"d6",n:"Refrigerante 2 litros",d:"",p:15,ask:"Sabor"},
+  {id:"d7",n:"Água mineral 500 ml",d:"",p:6},
+  {id:"d8",n:"Energético Red Bull 250 ml",d:"",p:15},
+  {id:"d9",n:"Energético Monster 473 ml",d:"",p:15},
+  {id:"d10",n:"Energético Baly 473 ml",d:"",p:10,ask:"Sabor"},
+  {id:"d11",n:"Energético Baly 2 litros",d:"",p:16,ask:"Sabor"}]},
+ {id:"caf",title:"Café, Chá & Água Quente",icon:"☕",items:[
+  {id:"h1",n:"Café 3 Corações 240 ml",d:"",p:8},
+  {id:"h2",n:"Chá 240 ml (sabores)",d:"",p:8,ask:"Sabor"},
+  {id:"h3",n:"Água quente",d:"",p:10}]},
+ {id:"chi",title:"Elma Chips",icon:"🥔",items:[
+  {id:"e1",n:"Ruffles 120 g",d:"",p:20},
+  {id:"e2",n:"Cheetos 120 g",d:"",p:20},
+  {id:"e3",n:"Doritos 120 g",d:"",p:20},
+  {id:"e4",n:"Fandangos 120 g",d:"",p:20},
+  {id:"e5",n:"Combo Chips",d:"Chips + refrigerante lata 350 ml",p:23,ask:"Qual chips e qual sabor de refri?"}]},
+ {id:"fri",title:"Salgados Fritos",icon:"🥟",items:[
+  {id:"s1",n:"Coxinha",d:"",p:13},{id:"s2",n:"Pastel",d:"",p:13},{id:"s3",n:"Enroladinho",d:"",p:13},{id:"s4",n:"Risoles",d:"",p:13},
+  {id:"s5",n:"Combo Frito",d:"Salgado frito + refrigerante lata 350 ml",p:18,ask:"Qual salgado e qual sabor de refri?"}]},
+ {id:"ass",title:"Salgados Assados",icon:"🥐",items:[
+  {id:"a1",n:"Calzone",d:"",p:13},{id:"a2",n:"Dog",d:"",p:13},{id:"a3",n:"Santenha",d:"",p:13},{id:"a4",n:"Presunto e queijo",d:"",p:13},
+  {id:"a5",n:"Combo Assado",d:"Salgado assado + refrigerante lata 350 ml",p:18,ask:"Qual salgado e qual sabor de refri?"}]},
+ {id:"por",title:"Porções",icon:"🍟",items:[
+  {id:"p1",n:"Batata frita + bebidas",d:"Porção de batatas fritas + 2 refrigerantes lata (sabores)",p:65,ask:"Sabores dos refrigerantes"}]},
+ {id:"gel",title:"Gelo",icon:"❄️",items:[
+  {id:"g1",n:"Gelo 3 kg",d:"",p:15},
+  {id:"g2",n:"Copo com gelo 500 ml",d:"",p:5},
+  {id:"g3",n:"Gelo saborizado",d:"",p:5,ask:"Sabor"}]},
+ {id:"doc",title:"Sobremesas & Doces",icon:"🍫",items:[
+  {id:"o1",n:"Açaí na garrafa 350 ml",d:"Sabores",p:25,ask:"Sabor"},
+  {id:"o2",n:"Macaron",d:"2 unidades",p:18},
+  {id:"o3",n:"Brigadeiro",d:"",p:10},
+  {id:"o4",n:"Combo Café & Macaron",d:"Café + macaron",p:23}]},
+ {id:"con",title:"Conveniência",icon:"🛒",items:[
+  {id:"v1",n:"Isqueiro",d:"",p:5},
+  {id:"v2",n:"Protetor solar 120 ml",d:"",p:35},
+  {id:"v3",n:"Preservativo (1 unidade)",d:"",p:5},
+  {id:"v4",n:"Seda",d:"",p:5},
+  {id:"v5",n:"Cigarros",d:"Consultar opções disponíveis",p:null}]}
+];
+
+/* ============ ESTADO ============ */
+const BRL = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const money = v => BRL.format(v).replace(/\u00a0/g," ");
+const byId = {}; MENU.forEach(c=>c.items.forEach(i=>byId[i.id]=i));
+let cart = {}; try{cart = JSON.parse(localStorage.getItem("bigodes_cart")||"{}")}catch(e){}
+for(const k of Object.keys(cart)) if(!byId[k]) delete cart[k];
+let geo = null; // {lat,lng,acc}
+const $ = s => document.querySelector(s);
+const save = () => { try{localStorage.setItem("bigodes_cart",JSON.stringify(cart))}catch(e){} };
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ============ MENU ============ */
+function renderMenu(){
+  $("#nav").innerHTML = MENU.map(c=>`<a href="#${c.id}" data-id="${c.id}">${c.icon} ${c.title}</a>`).join("");
+  $("#menu").innerHTML = MENU.map(c=>`<section id="${c.id}"><h2>${c.icon} ${c.title}</h2>`+
+    c.items.map(i=>`<div class="item ${i.p==null?"off":""}" data-id="${i.id}">
+      <div class="t"><div class="n">${esc(i.n)}</div>${i.d?`<div class="d">${esc(i.d)}</div>`:""}
+      <div class="p">${i.p==null?"Consultar":money(i.p)}</div></div>
+      ${i.p==null?"":`<div class="ctl" id="ctl-${i.id}"></div>`}</div>`).join("")+
+    (c.id==="cer"?`<p class="note">Reposição de gelo do balde: R$ 5,00</p>`:"")+`</section>`).join("");
+  MENU.forEach(c=>c.items.forEach(i=>{ if(i.p!=null) renderCtl(i.id) }));
+}
+function renderCtl(id){
+  const el = $("#ctl-"+id); if(!el) return;
+  const q = cart[id]?.q||0;
+  el.innerHTML = q ? `<button class="m" data-a="dec" data-id="${id}" aria-label="Remover">−</button><span>${q}</span><button data-a="inc" data-id="${id}" aria-label="Adicionar">+</button>`
+                   : `<button class="add" data-a="inc" data-id="${id}">Adicionar</button>`;
+}
+function change(id,d){
+  const q = (cart[id]?.q||0)+d;
+  if(q<=0) delete cart[id]; else cart[id] = {q, o:cart[id]?.o||""};
+  save(); renderCtl(id); updateBar(); if($("#sheet").style.display==="block") renderCart();
+}
+document.addEventListener("click",e=>{
+  const b = e.target.closest("[data-a]"); if(!b) return;
+  change(b.dataset.id, b.dataset.a==="inc"?1:-1);
+});
+
+/* destaque da categoria ativa */
+const secs = () => MENU.map(c=>document.getElementById(c.id));
+addEventListener("scroll",()=>{
+  let cur = MENU[0].id;
+  secs().forEach(s=>{ if(s.getBoundingClientRect().top<120) cur=s.id });
+  document.querySelectorAll("#nav a").forEach(a=>{
+    const on = a.dataset.id===cur; a.classList.toggle("on",on);
+    if(on){ const nv=$("#nav"); const x=a.offsetLeft-nv.clientWidth/2+a.clientWidth/2; nv.scrollTo({left:x}); }
+  });
+},{passive:true});
+
+/* ============ CARRINHO ============ */
+const totals = () => {
+  let sub=0,n=0,alc=false;
+  for(const [id,l] of Object.entries(cart)){ const i=byId[id]; sub+=i.p*l.q; n+=l.q; if(i.alc) alc=true; }
+  const fee = Math.round(sub*SERVICE_RATE*100)/100;
+  return {sub,fee,total:sub+fee,n,alc};
+};
+function updateBar(){
+  const t = totals();
+  $("#bar").style.display = t.n ? "block":"none";
+  $("#barbtn").innerHTML = `<span>🛒 Ver pedido (${t.n})</span><span>${money(t.sub)}</span>`;
+}
+function renderCart(){
+  const t = totals();
+  if(!t.n){ closeSheet(); return; }
+  $("#lines").innerHTML = Object.entries(cart).map(([id,l])=>{
+    const i=byId[id];
+    return `<div class="line"><div class="r"><div class="nm">${esc(i.n)}${i.d?`<div class="d" style="color:var(--mut);font-size:12px;font-weight:400">${esc(i.d)}</div>`:""}</div>
+      <div class="ctl"><button class="m" data-a="dec" data-id="${id}">−</button><span>${l.q}</span><button data-a="inc" data-id="${id}">+</button></div></div>
+      <div style="display:flex;justify-content:space-between;color:var(--gold);font-weight:700;margin-top:4px"><span>${money(i.p)} cada</span><span>${money(i.p*l.q)}</span></div>
+      ${i.ask?`<input data-o="${id}" placeholder="${esc(i.ask)}" value="${esc(l.o||"")}">`:""}</div>`;
+  }).join("");
+  $("#sum").innerHTML = `<div><span>Subtotal</span><span>${money(t.sub)}</span></div><div><span>Taxa de serviço (10%)</span><span>${money(t.fee)}</span></div><div class="tot"><span>Total</span><span>${money(t.total)}</span></div>`;
+  $("#age").style.display = t.alc?"block":"none";
+}
+document.addEventListener("input",e=>{
+  const id = e.target.dataset?.o; if(id && cart[id]){ cart[id].o = e.target.value; save(); }
+});
+function openSheet(){ renderCart(); $("#ov").style.display="block"; $("#sheet").style.display="block"; document.body.style.overflow="hidden"; $("#name").value ||= localStorage.getItem("bigodes_name")||""; }
+function closeSheet(){ $("#ov").style.display="none"; $("#sheet").style.display="none"; document.body.style.overflow=""; }
+$("#barbtn").onclick = openSheet; $("#close").onclick = closeSheet; $("#ov").onclick = closeSheet;
+$("#clear").onclick = ()=>{ if(confirm("Esvaziar o carrinho?")){ const ids=Object.keys(cart); cart={}; save(); ids.forEach(renderCtl); updateBar(); closeSheet(); } };
+
+/* ============ GPS ============ */
+function getGeo(timeout=12000){
+  return new Promise(res=>{
+    if(!navigator.geolocation) return res({err:"Este navegador não suporta GPS."});
+    navigator.geolocation.getCurrentPosition(
+      p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),
+      e=>res({err: e.code===1?"Permissão de localização negada.":e.code===3?"Tempo esgotado ao obter o GPS.":"Não foi possível obter o GPS."}),
+      {enableHighAccuracy:true,timeout,maximumAge:30000});
+  });
+}
+async function doGps(){
+  const b=$("#gps"), m=$("#gpsmsg");
+  b.textContent="Obtendo localização…"; m.textContent="";
+  const r = await getGeo();
+  if(r.err){ geo=null; b.classList.remove("ok"); b.textContent="📍 Tentar de novo"; m.textContent=r.err+" Descreva onde você está no campo acima."; return false; }
+  geo=r; b.classList.add("ok"); b.textContent="✅ Localização capturada";
+  m.textContent=`Precisão ≈ ${r.acc} m`; return true;
+}
+$("#gps").onclick = doGps;
+
+/* ============ ENVIO ============ */
+$("#send").onclick = async ()=>{
+  const err=$("#err"); err.textContent="";
+  const t=totals(); if(!t.n) return;
+  const name=$("#name").value.trim(), spot=$("#spot").value.trim();
+  if(!name){ err.textContent="Informe seu nome."; $("#name").focus(); return; }
+  if(t.alc && !$("#ageok").checked){ err.textContent="Confirme que você tem 18 anos ou mais."; return; }
+  if(!geo && !spot){ // tenta o GPS automaticamente; sem GPS exige a referência manual
+    const ok = await doGps();
+    if(!ok){ err.textContent="Sem GPS: informe onde você está na praia."; $("#spot").focus(); return; }
+  }
+  if(WHATSAPP_NUMBER.replace(/\D/g,"").replace(/^0+$/,"")===""){ err.textContent="Configuração pendente: número de WhatsApp do estabelecimento não definido."; return; }
+  localStorage.setItem("bigodes_name",name);
+  window.location.href = "https://wa.me/"+WHATSAPP_NUMBER.replace(/\D/g,"")+"?text="+encodeURIComponent(buildMessage(name,spot,t));
+};
+function buildMessage(name,spot,t){
+  const L=[];
+  L.push(`*Novo pedido — ${STORE_NAME}*`);
+  L.push(`Cliente: ${name}`);
+  if(spot) L.push(`Local: ${spot}`);
+  if(geo) L.push(`📍 GPS: https://maps.google.com/?q=${geo.lat.toFixed(6)},${geo.lng.toFixed(6)} (precisão ≈ ${geo.acc} m)`);
+  else L.push(`📍 GPS: não informado`);
+  L.push("","*Itens*");
+  for(const [id,l] of Object.entries(cart)){
+    const i=byId[id];
+    L.push(`${l.q}x ${i.n}${i.d&&i.id!=="v5"&&/^(Brahma|Amstel|Budweiser|Corona)/.test(i.d)?" ("+i.d+")":""} — ${money(i.p*l.q)}`);
+    if(l.o&&l.o.trim()) L.push(`   ↳ ${l.o.trim()}`);
+  }
+  L.push("",`Subtotal: ${money(t.sub)}`,`Taxa de serviço (10%): ${money(t.fee)}`,`*Total: ${money(t.total)}*`);
+  const o=$("#obs").value.trim(); if(o) L.push("",`Obs.: ${o}`);
+  return L.join("\n");
+}
+
+renderMenu(); updateBar(); dispatchEvent(new Event("scroll"));
+</script>
+</body>
+</html>
