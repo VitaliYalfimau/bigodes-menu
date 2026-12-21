@@ -13,6 +13,9 @@ body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple
 header{padding:18px 16px 10px;text-align:center;background:linear-gradient(#2b1a14,var(--bg))}
 header h1{margin:0;font-size:26px;letter-spacing:.5px;color:var(--gold)}
 header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+#langs{display:inline-flex;gap:4px;margin-top:10px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+#langs button{border:0;background:transparent;color:var(--mut);font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer;font-family:inherit}
+#langs button.on{background:var(--gold);color:#241403}
 nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav a{flex:none;color:var(--txt);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
@@ -67,41 +70,42 @@ textarea.f{min-height:60px;resize:vertical}
 <body>
 <header>
   <h1>BIGODE'S CONVENIÊNCIA</h1>
-  <p>Bebidas geladas, momentos incríveis!</p>
+  <p data-i="tagline">Bebidas geladas, momentos incríveis!</p>
+  <div id="langs" role="group" aria-label="Idioma / Idioma / Язык"><button data-lang="pt" lang="pt">PT</button><button data-lang="es" lang="es">ES</button><button data-lang="ru" lang="ru">RU</button></div>
 </header>
 <nav id="nav"></nav>
 <main id="menu"></main>
 <footer>
-  Cobramos 10% de taxa de serviço. Aceitamos Pix e cartões.<br>
-  Proibida a venda de bebidas alcoólicas para menores de 18 anos. Se beber, não dirija.
+  <span data-i="foot1">Cobramos 10% de taxa de serviço. Aceitamos Pix e cartões.</span><br>
+  <span data-i="foot2">Proibida a venda de bebidas alcoólicas para menores de 18 anos. Se beber, não dirija.</span>
 </footer>
 
 <div id="bar"><button id="barbtn"></button></div>
-<div id="sent" role="status"><span>✅ Pedido enviado. O WhatsApp não abriu?</span><button id="restore">Restaurar</button><button id="sentx" aria-label="Fechar">✕</button></div>
+<div id="sent" role="status"><span data-i="sent">✅ Pedido enviado. O WhatsApp não abriu?</span><button id="restore" data-i="restore">Restaurar</button><button id="sentx" data-ia="close" aria-label="Fechar">✕</button></div>
 <div id="ov"></div>
 <div id="sheet" role="dialog" aria-modal="true">
-  <h3><span>Seu pedido</span><button id="close" aria-label="Fechar">×</button></h3>
+  <h3><span data-i="order">Seu pedido</span><button id="close" data-ia="close" aria-label="Fechar">×</button></h3>
   <div id="lines"></div>
   <div class="sum" id="sum"></div>
 
-  <label for="name">Seu nome *</label>
-  <input class="f" id="name" autocomplete="name" placeholder="Como podemos te chamar?">
+  <label for="name" data-i="name">Seu nome *</label>
+  <input class="f" id="name" autocomplete="name" data-ip="namePh" placeholder="Como podemos te chamar?">
 
-  <label for="spot">Onde você está na praia? *</label>
-  <input class="f" id="spot" placeholder="Ex.: guarda-sol azul, mesa 5, perto da escada 2">
+  <label for="spot" data-i="spot">Onde você está na praia? *</label>
+  <input class="f" id="spot" data-ip="spotPh" placeholder="Ex.: guarda-sol azul, mesa 5, perto da escada 2">
 
-  <label>Localização GPS (ajuda a te encontrar)</label>
+  <label data-i="gpsL">Localização GPS (ajuda a te encontrar)</label>
   <button class="gps" id="gps" type="button">📍 Compartilhar minha localização</button>
   <div id="gpsmsg"></div>
 
-  <label for="obs">Observações do pedido</label>
-  <textarea class="f" id="obs" placeholder="Ex.: sem gelo, troco para R$ 100..."></textarea>
+  <label for="obs" data-i="obs">Observações do pedido</label>
+  <textarea class="f" id="obs" data-ip="obsPh" placeholder="Ex.: sem gelo, troco para R$ 100..."></textarea>
 
-  <div class="age" id="age"><label style="display:flex;align-items:center;margin:0;color:var(--txt)"><input type="checkbox" id="ageok">Confirmo que tenho 18 anos ou mais (pedido com bebida alcoólica).</label></div>
+  <div class="age" id="age"><label style="display:flex;align-items:center;margin:0;color:var(--txt)"><input type="checkbox" id="ageok"><span data-i="age">Confirmo que tenho 18 anos ou mais (pedido com bebida alcoólica).</span></label></div>
 
   <div id="err"></div>
-  <button id="send" type="button">Enviar pedido no WhatsApp</button>
-  <div style="text-align:center"><button class="clear" id="clear" type="button">Esvaziar carrinho</button></div>
+  <button id="send" type="button" data-i="send">Enviar pedido no WhatsApp</button>
+  <div style="text-align:center"><button class="clear" id="clear" type="button" data-i="clear">Esvaziar carrinho</button></div>
 </div>
 
 <script>
@@ -173,6 +177,132 @@ const MENU = [
   {id:"v5",n:"Cigarros",d:"Consultar opções disponíveis",p:null}]}
 ];
 
+/* ============ IDIOMAS (PT principal · ES · RU) ============ */
+// O pedido no WhatsApp sai sempre em português; só a interface muda.
+const LANG_NAME = {pt:"Português",es:"Español",ru:"Русский"};
+const UI = {
+ pt:{tagline:"Bebidas geladas, momentos incríveis!",foot1:"Cobramos 10% de taxa de serviço. Aceitamos Pix e cartões.",foot2:"Proibida a venda de bebidas alcoólicas para menores de 18 anos. Se beber, não dirija.",
+  order:"Seu pedido",name:"Seu nome *",namePh:"Como podemos te chamar?",spot:"Onde você está na praia? *",spotPh:"Ex.: guarda-sol azul, mesa 5, perto da escada 2",
+  gpsL:"Localização GPS (ajuda a te encontrar)",gpsBtn:"📍 Compartilhar minha localização",obs:"Observações do pedido",obsPh:"Ex.: sem gelo, troco para R$ 100...",
+  age:"Confirmo que tenho 18 anos ou mais (pedido com bebida alcoólica).",send:"Enviar pedido no WhatsApp",clear:"Esvaziar carrinho",
+  sent:"✅ Pedido enviado. O WhatsApp não abriu?",restore:"Restaurar",close:"Fechar",consult:"Consultar",iceNote:"Reposição de gelo do balde: R$ 5,00",
+  view:"Ver pedido",each:"cada",sub:"Subtotal",fee:"Taxa de serviço (10%)",total:"Total",
+  errName:"Informe seu nome.",errAge:"Confirme que você tem 18 anos ou mais.",errSpot:"Sem GPS: informe onde você está na praia.",
+  errCfg:"Configuração pendente: número de WhatsApp do estabelecimento não definido.",confirmClear:"Esvaziar o carrinho?",
+  gpsNo:"Este navegador não suporta GPS.",gpsDenied:"Permissão de localização negada.",gpsTimeout:"Tempo esgotado ao obter o GPS.",gpsFail:"Não foi possível obter o GPS.",
+  gpsGetting:"Obtendo localização…",gpsRetry:"📍 Tentar de novo",gpsHint:"Descreva onde você está no campo acima.",gpsOk:"✅ Localização capturada",acc:"Precisão ≈",
+  add:"Adicionar",remove:"Remover",title:"Bigode's Conveniência — Cardápio"},
+ es:{tagline:"¡Bebidas heladas, momentos increíbles!",foot1:"Cobramos 10% de tasa de servicio. Aceptamos Pix y tarjetas.",foot2:"Prohibida la venta de bebidas alcohólicas a menores de 18 años. Si bebes, no conduzcas.",
+  order:"Tu pedido",name:"Tu nombre *",namePh:"¿Cómo te llamamos?",spot:"¿Dónde estás en la playa? *",spotPh:"Ej.: sombrilla azul, mesa 5, cerca de la escalera 2",
+  gpsL:"Ubicación GPS (nos ayuda a encontrarte)",gpsBtn:"📍 Compartir mi ubicación",obs:"Observaciones del pedido",obsPh:"Ej.: sin hielo, cambio para R$ 100...",
+  age:"Confirmo que tengo 18 años o más (pedido con bebida alcohólica).",send:"Enviar pedido por WhatsApp",clear:"Vaciar carrito",
+  sent:"✅ Pedido enviado. ¿No se abrió WhatsApp?",restore:"Restaurar",close:"Cerrar",consult:"Consultar",iceNote:"Reposición de hielo del balde: R$ 5,00",
+  view:"Ver pedido",each:"c/u",sub:"Subtotal",fee:"Tasa de servicio (10%)",total:"Total",
+  errName:"Escribe tu nombre.",errAge:"Confirma que tienes 18 años o más.",errSpot:"Sin GPS: indica dónde estás en la playa.",
+  errCfg:"Configuración pendiente: número de WhatsApp del local no definido.",confirmClear:"¿Vaciar el carrito?",
+  gpsNo:"Este navegador no admite GPS.",gpsDenied:"Permiso de ubicación denegado.",gpsTimeout:"Se agotó el tiempo para obtener el GPS.",gpsFail:"No se pudo obtener el GPS.",
+  gpsGetting:"Obteniendo ubicación…",gpsRetry:"📍 Intentar de nuevo",gpsHint:"Describe dónde estás en el campo de arriba.",gpsOk:"✅ Ubicación obtenida",acc:"Precisión ≈",
+  add:"Agregar",remove:"Quitar",title:"Bigode's Conveniência — Menú"},
+ ru:{tagline:"Холодные напитки, незабываемые моменты!",foot1:"Сервисный сбор 10%. Принимаем Pix и карты.",foot2:"Продажа алкоголя лицам младше 18 лет запрещена. Выпил — не садись за руль.",
+  order:"Ваш заказ",name:"Ваше имя *",namePh:"Как к вам обращаться?",spot:"Где вы на пляже? *",spotPh:"Напр.: синий зонт, столик 5, у лестницы 2",
+  gpsL:"Геолокация (поможет вас найти)",gpsBtn:"📍 Отправить моё местоположение",obs:"Комментарий к заказу",obsPh:"Напр.: без льда, сдача со 100 R$...",
+  age:"Подтверждаю, что мне 18 лет или больше (в заказе есть алкоголь).",send:"Отправить заказ в WhatsApp",clear:"Очистить корзину",
+  sent:"✅ Заказ отправлен. WhatsApp не открылся?",restore:"Вернуть",close:"Закрыть",consult:"Уточняйте",iceNote:"Досыпать лёд в ведёрко: R$ 5,00",
+  view:"Мой заказ",each:"за шт.",sub:"Сумма",fee:"Сервисный сбор (10%)",total:"Итого",
+  errName:"Укажите ваше имя.",errAge:"Подтвердите, что вам 18 лет или больше.",errSpot:"Нет GPS: напишите, где вы на пляже.",
+  errCfg:"Не настроено: не указан номер WhatsApp заведения.",confirmClear:"Очистить корзину?",
+  gpsNo:"Этот браузер не поддерживает GPS.",gpsDenied:"Доступ к местоположению запрещён.",gpsTimeout:"Не удалось получить GPS: время вышло.",gpsFail:"Не удалось получить GPS.",
+  gpsGetting:"Определяем местоположение…",gpsRetry:"📍 Попробовать снова",gpsHint:"Опишите, где вы, в поле выше.",gpsOk:"✅ Местоположение получено",acc:"Точность ≈",
+  add:"Добавить",remove:"Убрать",title:"Bigode's Conveniência — Меню"}
+};
+// Tradução do cardápio: id -> [nome, descrição, pergunta]; null = usa o texto em português
+const TR = {
+ es:{
+  cat_esp:"Combos Especiales",cat_cer:"Combos de Cerveza",cat_fra:"Combos de Pollo",cat_beb:"Bebidas",cat_caf:"Café, Té y Agua Caliente",cat_chi:"Elma Chips",
+  cat_fri:"Salgados Fritos",cat_ass:"Salgados Horneados",cat_por:"Porciones",cat_gel:"Hielo",cat_doc:"Postres y Dulces",cat_con:"Conveniencia",
+  c1:["Bigode Clásico","Whisky Passport + Hielo 3 kg + Energizante Baly 2 L (sabores)","Sabor del Baly"],
+  c2:[null,"Gin Gordon's + Hielo 3 kg + Energizante Baly 2 L (sabores)","Sabor del Baly"],
+  c3:[null,"Vodka Smirnoff + Hielo 3 kg + Energizante Baly 2 L (sabores)","Sabor del Baly"],
+  b1:[null,"8 cervezas en lata — Brahma o Skol","Marca: ¿Brahma o Skol?"],
+  b2:[null,"8 cervezas long neck — Stella o Budweiser","Marca: ¿Stella o Budweiser?"],
+  b3:[null,"8 cervezas long neck — Corona o Heineken","Marca: ¿Corona o Heineken?"],
+  b4:["Reposición de hielo del balde"],
+  f1:["Combo Básico","Pollo asado entero + Refresco 2 L (sabores)","Sabor del refresco"],
+  f2:["Combo Especial","Pollo asado entero + Farofa + Ensalada de mayonesa + Refresco 2 L","Sabor del refresco"],
+  f3:["Combo Familia","Pollo asado entero + Farofa + Ensalada de mayonesa + Papas fritas + Refresco 2 L (sabores) + Pack de 12 cervezas Brahma o Skol","Refresco (sabor) y cerveza (Brahma o Skol)"],
+  d1:["Cerveza lata 350 ml","Brahma, Skol y otras","¿Qué marca?"],
+  d2:["Cerveza lata 350 ml","Amstel, Original y otras","¿Qué marca?"],
+  d3:["Cerveza long neck 330 ml","Budweiser, Stella y otras","¿Qué marca?"],
+  d4:["Cerveza long neck 330 ml","Corona, Heineken y otras","¿Qué marca?"],
+  d5:["Refresco lata 350 ml",null,"Sabor"],d6:["Refresco 2 litros",null,"Sabor"],d7:["Agua mineral 500 ml"],
+  d8:["Energizante Red Bull 250 ml"],d9:["Energizante Monster 473 ml"],d10:["Energizante Baly 473 ml",null,"Sabor"],d11:["Energizante Baly 2 litros",null,"Sabor"],
+  h1:["Café 3 Corações 240 ml"],h2:["Té 240 ml (sabores)",null,"Sabor"],h3:["Agua caliente"],
+  e5:[null,"Chips + refresco lata 350 ml","¿Qué chips y qué sabor de refresco?"],
+  s1:[null,"Croqueta de pollo"],s2:[null,"Empanada frita"],s3:[null,"Salchicha envuelta en masa"],s4:[null,"Pastelito empanizado relleno"],
+  s5:[null,"Salgado frito + refresco lata 350 ml","¿Qué salgado y qué sabor de refresco?"],
+  a2:[null,"Pan con salchicha horneado"],a4:["Jamón y queso"],
+  a5:["Combo Horneado","Salgado horneado + refresco lata 350 ml","¿Qué salgado y qué sabor de refresco?"],
+  p1:["Papas fritas + bebidas","Porción de papas fritas + 2 refrescos en lata (sabores)","Sabores de los refrescos"],
+  g1:["Hielo 3 kg"],g2:["Vaso con hielo 500 ml"],g3:["Hielo saborizado",null,"Sabor"],
+  o1:["Açaí en botella 350 ml","Sabores","Sabor"],o2:[null,"2 unidades"],o3:[null,"Bombón de chocolate brasileño"],o4:["Combo Café y Macaron","Café + macaron"],
+  v1:["Encendedor"],v2:["Protector solar 120 ml"],v3:["Preservativo (1 unidad)"],v4:["Papel de fumar"],v5:["Cigarrillos","Consultar opciones disponibles"]
+ },
+ ru:{
+  cat_esp:"Фирменные сеты",cat_cer:"Пивные сеты",cat_fra:"Сеты с курицей",cat_beb:"Напитки",cat_caf:"Кофе, чай и кипяток",cat_chi:"Чипсы Elma Chips",
+  cat_fri:"Жареные пирожки (salgados)",cat_ass:"Печёные пирожки (salgados)",cat_por:"Порции",cat_gel:"Лёд",cat_doc:"Десерты и сладости",cat_con:"Разное",
+  c1:[null,"Виски Passport + лёд 3 кг + энергетик Baly 2 л (вкус на выбор)","Вкус Baly"],
+  c2:[null,"Джин Gordon's + лёд 3 кг + энергетик Baly 2 л (вкус на выбор)","Вкус Baly"],
+  c3:[null,"Водка Smirnoff + лёд 3 кг + энергетик Baly 2 л (вкус на выбор)","Вкус Baly"],
+  b1:[null,"8 банок пива — Brahma или Skol","Марка: Brahma или Skol?"],
+  b2:[null,"8 бутылок пива 330 мл — Stella или Budweiser","Марка: Stella или Budweiser?"],
+  b3:[null,"8 бутылок пива 330 мл — Corona или Heineken","Марка: Corona или Heineken?"],
+  b4:["Досыпать лёд в ведёрко"],
+  f1:["Базовый сет","Целая запечённая курица + газировка 2 л (вкус на выбор)","Вкус газировки"],
+  f2:["Особый сет","Целая запечённая курица + фарофа (обжаренная мука маниоки) + майонезный салат + газировка 2 л","Вкус газировки"],
+  f3:["Семейный сет","Целая запечённая курица + фарофа + майонезный салат + картофель фри + газировка 2 л (вкус на выбор) + 12 банок пива Brahma или Skol","Газировка (вкус) и пиво (Brahma или Skol)"],
+  d1:["Пиво, банка 350 мл","Brahma, Skol и другие","Какая марка?"],
+  d2:["Пиво, банка 350 мл","Amstel, Original и другие","Какая марка?"],
+  d3:["Пиво, бутылка 330 мл","Budweiser, Stella и другие","Какая марка?"],
+  d4:["Пиво, бутылка 330 мл","Corona, Heineken и другие","Какая марка?"],
+  d5:["Газировка, банка 350 мл",null,"Вкус"],d6:["Газировка 2 л",null,"Вкус"],d7:["Минеральная вода 500 мл"],
+  d8:["Энергетик Red Bull 250 мл"],d9:["Энергетик Monster 473 мл"],d10:["Энергетик Baly 473 мл",null,"Вкус"],d11:["Энергетик Baly 2 л",null,"Вкус"],
+  h1:["Кофе 3 Corações 240 мл"],h2:["Чай 240 мл (разные вкусы)",null,"Вкус"],h3:["Кипяток"],
+  e1:["Ruffles 120 г"],e2:["Cheetos 120 г"],e3:["Doritos 120 г"],e4:["Fandangos 120 г"],
+  e5:["Сет «Чипсы»","Чипсы + газировка, банка 350 мл","Какие чипсы и какой вкус газировки?"],
+  s1:["Кошинья","Крокет с курицей"],s2:["Пастел","Жареный пирожок"],s3:["Энроладинью","Сосиска в тесте"],s4:["Ризолис","Пирожок в панировке с начинкой"],
+  s5:["Сет «Жареный»","Жареный пирожок + газировка, банка 350 мл","Какой пирожок и какой вкус газировки?"],
+  a1:["Кальцоне"],a2:["Дог","Запечённая булочка с сосиской"],a3:["Сантенья"],a4:["Ветчина и сыр"],
+  a5:["Сет «Печёный»","Печёный пирожок + газировка, банка 350 мл","Какой пирожок и какой вкус газировки?"],
+  p1:["Картофель фри + напитки","Порция картофеля фри + 2 банки газировки (вкус на выбор)","Вкусы газировки"],
+  g1:["Лёд 3 кг"],g2:["Стакан со льдом 500 мл"],g3:["Ароматизированный лёд",null,"Вкус"],
+  o1:["Асаи в бутылке 350 мл","Разные вкусы","Вкус"],o2:["Макарон","2 шт."],o3:["Бригадейру","Бразильская шоколадная конфета"],
+  o4:["Сет «Кофе и макарон»","Кофе + макарон"],
+  v1:["Зажигалка"],v2:["Солнцезащитный крем 120 мл"],v3:["Презерватив (1 шт.)"],v4:["Бумага для самокруток"],v5:["Сигареты","Уточняйте наличие"]
+ }
+};
+let lang = "pt"; try{ const s=localStorage.getItem("bigodes_lang"); if(UI[s]) lang=s; }catch(e){}
+let gpsErr = null;
+const T = k => (UI[lang][k] ?? UI.pt[k]);
+const FI = {n:0,d:1,ask:2};
+const tx = (i,f) => { const r = lang!=="pt" && TR[lang][i.id]; const v = r ? r[FI[f]] : null; return v ?? i[f]; };
+const catTitle = c => (lang!=="pt" && TR[lang]["cat_"+c.id]) || c.title;
+function applyLang(l){
+  lang = UI[l] ? l : "pt";
+  try{ localStorage.setItem("bigodes_lang",lang); }catch(e){}
+  document.documentElement.lang = lang==="pt" ? "pt-BR" : lang;
+  document.title = T("title");
+  document.querySelectorAll("[data-i]").forEach(el=>el.textContent=T(el.dataset.i));
+  document.querySelectorAll("[data-ip]").forEach(el=>el.placeholder=T(el.dataset.ip));
+  document.querySelectorAll("[data-ia]").forEach(el=>el.setAttribute("aria-label",T(el.dataset.ia)));
+  document.querySelectorAll("#langs button").forEach(b=>{ const on=b.dataset.lang===lang; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
+  $("#gps").textContent = geo ? T("gpsOk") : gpsErr ? T("gpsRetry") : T("gpsBtn");
+  $("#gpsmsg").textContent = geo ? `${T("acc")} ${geo.acc} m` : gpsErr ? T(gpsErr)+" "+T("gpsHint") : "";
+  $("#err").textContent = "";
+  renderMenu(); updateBar(); if($("#sheet").style.display==="block") renderCart();
+  dispatchEvent(new Event("scroll"));
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("#langs button"); if(b) applyLang(b.dataset.lang); });
+
 /* ============ ESTADO ============ */
 const BRL = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
 const money = v => BRL.format(v).replace(/\u00a0/g," ");
@@ -186,20 +316,20 @@ const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 
 /* ============ MENU ============ */
 function renderMenu(){
-  $("#nav").innerHTML = MENU.map(c=>`<a href="#${c.id}" data-id="${c.id}">${c.icon} ${c.title}</a>`).join("");
-  $("#menu").innerHTML = MENU.map(c=>`<section id="${c.id}"><h2>${c.icon} ${c.title}</h2>`+
-    c.items.map(i=>`<div class="item ${i.p==null?"off":""}" data-id="${i.id}">
-      <div class="t"><div class="n">${esc(i.n)}</div>${i.d?`<div class="d">${esc(i.d)}</div>`:""}
-      <div class="p">${i.p==null?"Consultar":money(i.p)}</div></div>
-      ${i.p==null?"":`<div class="ctl" id="ctl-${i.id}"></div>`}</div>`).join("")+
-    (c.id==="cer"?`<p class="note">Reposição de gelo do balde: R$ 5,00</p>`:"")+`</section>`).join("");
+  $("#nav").innerHTML = MENU.map(c=>`<a href="#${c.id}" data-id="${c.id}">${c.icon} ${esc(catTitle(c))}</a>`).join("");
+  $("#menu").innerHTML = MENU.map(c=>`<section id="${c.id}"><h2>${c.icon} ${esc(catTitle(c))}</h2>`+
+    c.items.map(i=>{ const n=tx(i,"n"), d=tx(i,"d"); return `<div class="item ${i.p==null?"off":""}" data-id="${i.id}">
+      <div class="t"><div class="n">${esc(n)}</div>${d?`<div class="d">${esc(d)}</div>`:""}
+      <div class="p">${i.p==null?T("consult"):money(i.p)}</div></div>
+      ${i.p==null?"":`<div class="ctl" id="ctl-${i.id}"></div>`}</div>`}).join("")+
+    (c.id==="cer"?`<p class="note">${T("iceNote")}</p>`:"")+`</section>`).join("");
   MENU.forEach(c=>c.items.forEach(i=>{ if(i.p!=null) renderCtl(i.id) }));
 }
 function renderCtl(id){
   const el = $("#ctl-"+id); if(!el) return;
   const q = cart[id]?.q||0;
-  el.innerHTML = q ? `<button class="m" data-a="dec" data-id="${id}" aria-label="Remover">−</button><span>${q}</span><button data-a="inc" data-id="${id}" aria-label="Adicionar">+</button>`
-                   : `<button data-a="inc" data-id="${id}" aria-label="Adicionar">+</button>`;
+  el.innerHTML = q ? `<button class="m" data-a="dec" data-id="${id}" aria-label="${T("remove")}">−</button><span>${q}</span><button data-a="inc" data-id="${id}" aria-label="${T("add")}">+</button>`
+                   : `<button data-a="inc" data-id="${id}" aria-label="${T("add")}">+</button>`;
 }
 function change(id,d){
   const q = (cart[id]?.q||0)+d;
@@ -233,19 +363,19 @@ const totals = () => {
 function updateBar(){
   const t = totals();
   $("#bar").style.display = t.n ? "block":"none";
-  $("#barbtn").innerHTML = `<span>🛒 Ver pedido (${t.n})</span><span>${money(t.sub)}</span>`;
+  $("#barbtn").innerHTML = `<span>🛒 ${T("view")} (${t.n})</span><span>${money(t.sub)}</span>`;
 }
 function renderCart(){
   const t = totals();
   if(!t.n){ closeSheet(); return; }
   $("#lines").innerHTML = Object.entries(cart).map(([id,l])=>{
     const i=byId[id];
-    return `<div class="line"><div class="r"><div class="nm">${esc(i.n)}${i.d?`<div class="d" style="color:var(--mut);font-size:12px;font-weight:400">${esc(i.d)}</div>`:""}</div>
+    return `<div class="line"><div class="r"><div class="nm">${esc(tx(i,"n"))}${tx(i,"d")?`<div class="d" style="color:var(--mut);font-size:12px;font-weight:400">${esc(tx(i,"d"))}</div>`:""}</div>
       <div class="ctl"><button class="m" data-a="dec" data-id="${id}">−</button><span>${l.q}</span><button data-a="inc" data-id="${id}">+</button></div></div>
-      <div style="display:flex;justify-content:space-between;color:var(--gold);font-weight:700;margin-top:4px"><span>${money(i.p)} cada</span><span>${money(i.p*l.q)}</span></div>
-      ${i.ask?`<input data-o="${id}" placeholder="${esc(i.ask)}" value="${esc(l.o||"")}">`:""}</div>`;
+      <div style="display:flex;justify-content:space-between;color:var(--gold);font-weight:700;margin-top:4px"><span>${money(i.p)} ${T("each")}</span><span>${money(i.p*l.q)}</span></div>
+      ${i.ask?`<input data-o="${id}" placeholder="${esc(tx(i,"ask"))}" value="${esc(l.o||"")}">`:""}</div>`;
   }).join("");
-  $("#sum").innerHTML = `<div><span>Subtotal</span><span>${money(t.sub)}</span></div><div><span>Taxa de serviço (10%)</span><span>${money(t.fee)}</span></div><div class="tot"><span>Total</span><span>${money(t.total)}</span></div>`;
+  $("#sum").innerHTML = `<div><span>${T("sub")}</span><span>${money(t.sub)}</span></div><div><span>${T("fee")}</span><span>${money(t.fee)}</span></div><div class="tot"><span>${T("total")}</span><span>${money(t.total)}</span></div>`;
   $("#age").style.display = t.alc?"block":"none";
 }
 document.addEventListener("input",e=>{
@@ -254,25 +384,25 @@ document.addEventListener("input",e=>{
 function openSheet(){ renderCart(); $("#ov").style.display="block"; $("#sheet").style.display="block"; document.body.style.overflow="hidden"; $("#name").value ||= localStorage.getItem("bigodes_name")||""; }
 function closeSheet(){ $("#ov").style.display="none"; $("#sheet").style.display="none"; document.body.style.overflow=""; }
 $("#barbtn").onclick = openSheet; $("#close").onclick = closeSheet; $("#ov").onclick = closeSheet;
-$("#clear").onclick = ()=>{ if(confirm("Esvaziar o carrinho?")){ const ids=Object.keys(cart); cart={}; save(); ids.forEach(renderCtl); updateBar(); closeSheet(); } };
+$("#clear").onclick = ()=>{ if(confirm(T("confirmClear"))){ const ids=Object.keys(cart); cart={}; save(); ids.forEach(renderCtl); updateBar(); closeSheet(); } };
 
 /* ============ GPS ============ */
 function getGeo(timeout=12000){
   return new Promise(res=>{
-    if(!navigator.geolocation) return res({err:"Este navegador não suporta GPS."});
+    if(!navigator.geolocation) return res({err:"gpsNo"});
     navigator.geolocation.getCurrentPosition(
       p=>res({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}),
-      e=>res({err: e.code===1?"Permissão de localização negada.":e.code===3?"Tempo esgotado ao obter o GPS.":"Não foi possível obter o GPS."}),
+      e=>res({err: e.code===1?"gpsDenied":e.code===3?"gpsTimeout":"gpsFail"}),
       {enableHighAccuracy:true,timeout,maximumAge:30000});
   });
 }
 async function doGps(){
   const b=$("#gps"), m=$("#gpsmsg");
-  b.textContent="Obtendo localização…"; m.textContent="";
+  b.textContent=T("gpsGetting"); m.textContent="";
   const r = await getGeo();
-  if(r.err){ geo=null; b.classList.remove("ok"); b.textContent="📍 Tentar de novo"; m.textContent=r.err+" Descreva onde você está no campo acima."; return false; }
-  geo=r; b.classList.add("ok"); b.textContent="✅ Localização capturada";
-  m.textContent=`Precisão ≈ ${r.acc} m`; return true;
+  if(r.err){ geo=null; b.classList.remove("ok"); b.textContent=T("gpsRetry"); gpsErr=r.err; m.textContent=T(r.err)+" "+T("gpsHint"); return false; }
+  geo=r; b.classList.add("ok"); gpsErr=null; b.textContent=T("gpsOk");
+  m.textContent=`${T("acc")} ${r.acc} m`; return true;
 }
 $("#gps").onclick = doGps;
 
@@ -281,13 +411,13 @@ $("#send").onclick = async ()=>{
   const err=$("#err"); err.textContent="";
   const t=totals(); if(!t.n) return;
   const name=$("#name").value.trim(), spot=$("#spot").value.trim();
-  if(!name){ err.textContent="Informe seu nome."; $("#name").focus(); return; }
-  if(t.alc && !$("#ageok").checked){ err.textContent="Confirme que você tem 18 anos ou mais."; return; }
+  if(!name){ err.textContent=T("errName"); $("#name").focus(); return; }
+  if(t.alc && !$("#ageok").checked){ err.textContent=T("errAge"); return; }
   if(!geo && !spot){ // tenta o GPS automaticamente; sem GPS exige a referência manual
     const ok = await doGps();
-    if(!ok){ err.textContent="Sem GPS: informe onde você está na praia."; $("#spot").focus(); return; }
+    if(!ok){ err.textContent=T("errSpot"); $("#spot").focus(); return; }
   }
-  if(WHATSAPP_NUMBER.replace(/\D/g,"").replace(/^0+$/,"")===""){ err.textContent="Configuração pendente: número de WhatsApp do estabelecimento não definido."; return; }
+  if(WHATSAPP_NUMBER.replace(/\D/g,"").replace(/^0+$/,"")===""){ err.textContent=T("errCfg"); return; }
   localStorage.setItem("bigodes_name",name);
   const url = "https://wa.me/"+WHATSAPP_NUMBER.replace(/\D/g,"")+"?text="+encodeURIComponent(buildMessage(name,spot,t));
   clearAfterSend();
@@ -322,6 +452,7 @@ function buildMessage(name,spot,t){
   const L=[];
   L.push(`*Novo pedido — ${STORE_NAME}*`);
   L.push(`Cliente: ${name}`);
+  if(lang!=="pt") L.push(`Idioma do cliente: ${LANG_NAME[lang]}`);
   if(spot) L.push(`Local: ${spot}`);
   if(geo) L.push(`📍 GPS: https://maps.google.com/?q=${geo.lat.toFixed(6)},${geo.lng.toFixed(6)} (precisão ≈ ${geo.acc} m)`);
   else L.push(`📍 GPS: não informado`);
@@ -336,7 +467,7 @@ function buildMessage(name,spot,t){
   return L.join("\n");
 }
 
-renderMenu(); updateBar(); dispatchEvent(new Event("scroll"));
+applyLang(lang);
 </script>
 </body>
 </html>
