@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#1a1412;--card:#2a1c18;--card2:#34221c;--line:#4a3328;--gold:#f2a93b;--gold2:#ffd27a;--red:#8d1f1f;--txt:#f6eee6;--mut:#b8a597;--ok:#25d366}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:90px}
 header{padding:18px 16px 10px;text-align:center;background:linear-gradient(#2b1a14,var(--bg))}
 header h1{margin:0;font-size:26px;letter-spacing:.5px;color:var(--gold)}
@@ -194,7 +194,7 @@ function renderCtl(id){
   const el = $("#ctl-"+id); if(!el) return;
   const q = cart[id]?.q||0;
   el.innerHTML = q ? `<button class="m" data-a="dec" data-id="${id}" aria-label="Remover">−</button><span>${q}</span><button data-a="inc" data-id="${id}" aria-label="Adicionar">+</button>`
-                   : `<button class="add" data-a="inc" data-id="${id}">Adicionar</button>`;
+                   : `<button data-a="inc" data-id="${id}" aria-label="Adicionar">+</button>`;
 }
 function change(id,d){
   const q = (cart[id]?.q||0)+d;
