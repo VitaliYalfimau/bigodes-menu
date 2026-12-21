@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a1412">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bigode's">
 <title>Bigode's Conveniência — Cardápio</title>
 <style>
 :root{--bg:#1a1412;--card:#2a1c18;--card2:#34221c;--line:#4a3328;--gold:#f2a93b;--gold2:#ffd27a;--red:#8d1f1f;--txt:#f6eee6;--mut:#b8a597;--ok:#25d366}
@@ -16,6 +21,17 @@ header p{margin:4px 0 0;color:var(--mut);font-size:14px}
 #langs{display:inline-flex;gap:4px;margin-top:10px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
 #langs button{border:0;background:transparent;color:var(--mut);font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer;font-family:inherit}
 #langs button.on{background:var(--gold);color:#241403}
+#tools{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+#tools button{border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer;font-family:inherit}
+#modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px}
+#modal .box{position:relative;background:var(--bg);border:1px solid var(--gold);border-radius:18px;padding:20px 18px;max-width:360px;width:100%;text-align:center}
+#modal h4{margin:0 26px 14px;color:var(--gold2);font-size:17px;line-height:1.35}
+#modal .x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mut);font-size:28px;line-height:1;cursor:pointer}
+#modal .qr{background:#fff;border-radius:12px;padding:8px;width:min(260px,70vw);margin:0 auto}
+#modal .qr svg{display:block;width:100%;height:auto}
+#modal .url{color:var(--mut);font-size:13px;margin-top:10px;word-break:break-all}
+#modal .act{margin-top:14px;border:0;border-radius:12px;background:var(--gold);color:#241403;font-weight:800;font-size:15px;padding:12px 16px;cursor:pointer;width:100%;font-family:inherit}
+#modal p{margin:0;line-height:1.5;font-size:15px}
 nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav a{flex:none;color:var(--txt);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
@@ -72,6 +88,7 @@ textarea.f{min-height:60px;resize:vertical}
   <h1>BIGODE'S CONVENIÊNCIA</h1>
   <p data-i="tagline">Bebidas geladas, momentos incríveis!</p>
   <div id="langs" role="group" aria-label="Idioma / Idioma / Язык"><button data-lang="pt" lang="pt">PT</button><button data-lang="es" lang="es">ES</button><button data-lang="ru" lang="ru">RU</button></div>
+  <div id="tools"><button id="qrbtn" type="button" data-i="qrBtn">🔳 QR code</button><button id="instbtn" type="button" data-i="installBtn">📲 Salvar na tela inicial</button></div>
 </header>
 <nav id="nav"></nav>
 <main id="menu"></main>
@@ -83,6 +100,10 @@ textarea.f{min-height:60px;resize:vertical}
 <div id="bar"><button id="barbtn"></button></div>
 <div id="sent" role="status"><span data-i="sent">✅ Pedido enviado. O WhatsApp não abriu?</span><button id="restore" data-i="restore">Restaurar</button><button id="sentx" data-ia="close" aria-label="Fechar">✕</button></div>
 <div id="ov"></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="box"><button class="x" id="mclose" data-ia="close" aria-label="Fechar">×</button>
+  <div id="mqr"><h4 data-i="qrTitle">Aponte a câmera para abrir o cardápio</h4><div class="qr"><svg role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h33v33H0z"/><path stroke="#000000" d="M2 2.5h7m4 0h3m1 0h1m1 0h4m1 0h7M2 3.5h1m5 0h1m2 0h1m3 0h3m2 0h1m3 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m6 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h4m2 0h1m1 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m1 0h1m1 0h3m3 0h5m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h1m2 0h2m2 0h1m1 0h1m2 0h1m1 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M10 9.5h2m4 0h2M2 10.5h1m1 0h5m3 0h1m4 0h4m3 0h5M2 11.5h3m2 0h1m2 0h1m1 0h1m1 0h3m1 0h9m3 0h1M2 12.5h2m4 0h1m2 0h1m1 0h7m5 0h1M7 13.5h1m1 0h2m1 0h4m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1M2 14.5h1m2 0h2m1 0h1m3 0h1m3 0h2m1 0h1m7 0h2M2 15.5h2m2 0h1m4 0h1m1 0h2m3 0h9m3 0h1M3 16.5h1m1 0h1m1 0h2m2 0h1m2 0h1m2 0h1m1 0h1m5 0h1m1 0h2M3 17.5h2m2 0h1m1 0h1m4 0h1m1 0h1m1 0h1m1 0h2m3 0h2m2 0h1M2 18.5h2m1 0h2m1 0h1m1 0h1m2 0h1m5 0h1m2 0h1m4 0h2M2 19.5h5m4 0h2m1 0h3m3 0h3m1 0h3m1 0h1m1 0h1M2 20.5h1m1 0h1m1 0h3m4 0h1m1 0h4m3 0h2m1 0h2m1 0h1M2 21.5h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m1 0h1m6 0h1m4 0h1M2 22.5h1m2 0h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m2 0h5m1 0h3M10 23.5h1m3 0h1m3 0h1m3 0h1m3 0h5M2 24.5h7m2 0h2m4 0h1m3 0h2m1 0h1m1 0h3M2 25.5h1m5 0h1m1 0h5m1 0h1m1 0h1m1 0h3m3 0h1m2 0h1M2 26.5h1m1 0h3m1 0h1m1 0h2m1 0h2m2 0h1m1 0h1m2 0h5m1 0h1M2 27.5h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h6m3 0h4M2 28.5h1m1 0h3m1 0h1m1 0h2m3 0h4m4 0h7M2 29.5h1m5 0h1m4 0h1m2 0h2m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1M2 30.5h7m1 0h1m4 0h1m3 0h1m1 0h1m4 0h1m1 0h1"/></svg></div><div class="url" id="qrurl"></div><button class="act" id="sharebtn" type="button" data-i="share">Compartilhar link</button></div>
+  <div id="minst"><h4 data-i="installTitle">Salvar o cardápio na tela inicial</h4><p id="insttext"></p></div>
+</div></div>
 <div id="sheet" role="dialog" aria-modal="true">
   <h3><span data-i="order">Seu pedido</span><button id="close" data-ia="close" aria-label="Fechar">×</button></h3>
   <div id="lines"></div>
@@ -181,7 +202,8 @@ const MENU = [
 // O pedido no WhatsApp sai sempre em português; só a interface muda.
 const LANG_NAME = {pt:"Português",es:"Español",ru:"Русский"};
 const UI = {
- pt:{tagline:"Bebidas geladas, momentos incríveis!",foot1:"Cobramos 10% de taxa de serviço. Aceitamos Pix e cartões.",foot2:"Proibida a venda de bebidas alcoólicas para menores de 18 anos. Se beber, não dirija.",
+ pt:{qrBtn:"🔳 QR code",installBtn:"📲 Salvar na tela inicial",qrTitle:"Aponte a câmera para abrir o cardápio",share:"Compartilhar link",copied:"✅ Link copiado",installTitle:"Salvar o cardápio na tela inicial",instIos:"No Safari, toque em Compartilhar (□↑) e depois em “Adicionar à Tela de Início”.",instOther:"Abra o menu ⋮ do navegador e toque em “Adicionar à tela inicial” ou “Instalar app”.",
+  tagline:"Bebidas geladas, momentos incríveis!",foot1:"Cobramos 10% de taxa de serviço. Aceitamos Pix e cartões.",foot2:"Proibida a venda de bebidas alcoólicas para menores de 18 anos. Se beber, não dirija.",
   order:"Seu pedido",name:"Seu nome *",namePh:"Como podemos te chamar?",spot:"Onde você está na praia? *",spotPh:"Ex.: guarda-sol azul, mesa 5, perto da escada 2",
   gpsL:"Localização GPS (ajuda a te encontrar)",gpsBtn:"📍 Compartilhar minha localização",obs:"Observações do pedido",obsPh:"Ex.: sem gelo, troco para R$ 100...",
   age:"Confirmo que tenho 18 anos ou mais (pedido com bebida alcoólica).",send:"Enviar pedido no WhatsApp",clear:"Esvaziar carrinho",
@@ -192,7 +214,8 @@ const UI = {
   gpsNo:"Este navegador não suporta GPS.",gpsDenied:"Permissão de localização negada.",gpsTimeout:"Tempo esgotado ao obter o GPS.",gpsFail:"Não foi possível obter o GPS.",
   gpsGetting:"Obtendo localização…",gpsRetry:"📍 Tentar de novo",gpsHint:"Descreva onde você está no campo acima.",gpsOk:"✅ Localização capturada",acc:"Precisão ≈",
   add:"Adicionar",remove:"Remover",title:"Bigode's Conveniência — Cardápio"},
- es:{tagline:"¡Bebidas heladas, momentos increíbles!",foot1:"Cobramos 10% de tasa de servicio. Aceptamos Pix y tarjetas.",foot2:"Prohibida la venta de bebidas alcohólicas a menores de 18 años. Si bebes, no conduzcas.",
+ es:{qrBtn:"🔳 Código QR",installBtn:"📲 Guardar en inicio",qrTitle:"Apunta la cámara para abrir el menú",share:"Compartir enlace",copied:"✅ Enlace copiado",installTitle:"Guardar el menú en la pantalla de inicio",instIos:"En Safari, toca Compartir (□↑) y luego “Agregar a pantalla de inicio”.",instOther:"Abre el menú ⋮ del navegador y toca “Agregar a la pantalla principal” o “Instalar app”.",
+  tagline:"¡Bebidas heladas, momentos increíbles!",foot1:"Cobramos 10% de tasa de servicio. Aceptamos Pix y tarjetas.",foot2:"Prohibida la venta de bebidas alcohólicas a menores de 18 años. Si bebes, no conduzcas.",
   order:"Tu pedido",name:"Tu nombre *",namePh:"¿Cómo te llamamos?",spot:"¿Dónde estás en la playa? *",spotPh:"Ej.: sombrilla azul, mesa 5, cerca de la escalera 2",
   gpsL:"Ubicación GPS (nos ayuda a encontrarte)",gpsBtn:"📍 Compartir mi ubicación",obs:"Observaciones del pedido",obsPh:"Ej.: sin hielo, cambio para R$ 100...",
   age:"Confirmo que tengo 18 años o más (pedido con bebida alcohólica).",send:"Enviar pedido por WhatsApp",clear:"Vaciar carrito",
@@ -203,7 +226,8 @@ const UI = {
   gpsNo:"Este navegador no admite GPS.",gpsDenied:"Permiso de ubicación denegado.",gpsTimeout:"Se agotó el tiempo para obtener el GPS.",gpsFail:"No se pudo obtener el GPS.",
   gpsGetting:"Obteniendo ubicación…",gpsRetry:"📍 Intentar de nuevo",gpsHint:"Describe dónde estás en el campo de arriba.",gpsOk:"✅ Ubicación obtenida",acc:"Precisión ≈",
   add:"Agregar",remove:"Quitar",title:"Bigode's Conveniência — Menú"},
- ru:{tagline:"Холодные напитки, незабываемые моменты!",foot1:"Сервисный сбор 10%. Принимаем Pix и карты.",foot2:"Продажа алкоголя лицам младше 18 лет запрещена. Выпил — не садись за руль.",
+ ru:{qrBtn:"🔳 QR-код",installBtn:"📲 На главный экран",qrTitle:"Наведите камеру, чтобы открыть меню",share:"Поделиться ссылкой",copied:"✅ Ссылка скопирована",installTitle:"Сохранить меню на главный экран",instIos:"В Safari нажмите «Поделиться» (□↑), затем «На экран „Домой“».",instOther:"Откройте меню ⋮ браузера и выберите «Добавить на главный экран» или «Установить приложение».",
+  tagline:"Холодные напитки, незабываемые моменты!",foot1:"Сервисный сбор 10%. Принимаем Pix и карты.",foot2:"Продажа алкоголя лицам младше 18 лет запрещена. Выпил — не садись за руль.",
   order:"Ваш заказ",name:"Ваше имя *",namePh:"Как к вам обращаться?",spot:"Где вы на пляже? *",spotPh:"Напр.: синий зонт, столик 5, у лестницы 2",
   gpsL:"Геолокация (поможет вас найти)",gpsBtn:"📍 Отправить моё местоположение",obs:"Комментарий к заказу",obsPh:"Напр.: без льда, сдача со 100 R$...",
   age:"Подтверждаю, что мне 18 лет или больше (в заказе есть алкоголь).",send:"Отправить заказ в WhatsApp",clear:"Очистить корзину",
@@ -298,6 +322,7 @@ function applyLang(l){
   $("#gps").textContent = geo ? T("gpsOk") : gpsErr ? T("gpsRetry") : T("gpsBtn");
   $("#gpsmsg").textContent = geo ? `${T("acc")} ${geo.acc} m` : gpsErr ? T(gpsErr)+" "+T("gpsHint") : "";
   $("#err").textContent = "";
+  if($("#minst") && $("#minst").style.display==="block") $("#insttext").textContent = isIOS ? T("instIos") : T("instOther");
   renderMenu(); updateBar(); if($("#sheet").style.display==="block") renderCart();
   dispatchEvent(new Event("scroll"));
 }
@@ -466,6 +491,35 @@ function buildMessage(name,spot,t){
   const o=$("#obs").value.trim(); if(o) L.push("",`Obs.: ${o}`);
   return L.join("\n");
 }
+
+/* ============ QR CODE & TELA INICIAL ============ */
+const SITE_URL = "https://bigodes-cardapio.netlify.app";
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+let installEvt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; });
+addEventListener("appinstalled", () => { installEvt = null; $("#instbtn").style.display="none"; });
+if(isStandalone()) $("#instbtn").style.display="none";
+function showModal(which){
+  $("#mqr").style.display = which==="qr" ? "block" : "none";
+  $("#minst").style.display = which==="inst" ? "block" : "none";
+  $("#modal").style.display = "flex";
+}
+const hideModal = () => { $("#modal").style.display="none"; $("#sharebtn").textContent=T("share"); };
+$("#mclose").onclick = hideModal;
+$("#modal").onclick = e => { if(e.target.id==="modal") hideModal(); };
+$("#qrurl").textContent = SITE_URL.replace("https://","");
+$("#qrbtn").onclick = () => showModal("qr");
+$("#sharebtn").onclick = async () => {
+  if(navigator.share){ try{ await navigator.share({title:"Bigode's Conveniência", url:SITE_URL}); }catch(e){} return; }
+  try{ await navigator.clipboard.writeText(SITE_URL); $("#sharebtn").textContent=T("copied"); }catch(e){}
+};
+$("#instbtn").onclick = async () => {
+  if(installEvt){ installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt=null; return; }
+  $("#insttext").textContent = isIOS ? T("instIos") : T("instOther");
+  showModal("inst");
+};
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 applyLang(lang);
 </script>
