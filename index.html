@@ -134,6 +134,7 @@ textarea.f{min-height:60px;resize:vertical}
 const WHATSAPP_NUMBER = "5548991595193"; // <-- número do WhatsApp do estabelecimento: código do país + DDD + número, só dígitos (ex.: 5547999999999)
 const SERVICE_RATE = 0.10;               // taxa de serviço (10% conforme o cardápio)
 const STORE_NAME = "Bigode's Conveniência";
+const ORDER_LOG_URL = "";                // <-- URL do App da Web (Google Apps Script) que grava os pedidos na planilha; vazio = não grava
 
 /* ============ CARDÁPIO ============ */
 // alc:true = contém bebida alcoólica; ask:"..." = campo de escolha (sabor/marca) no carrinho
@@ -444,7 +445,9 @@ $("#send").onclick = async ()=>{
   }
   if(WHATSAPP_NUMBER.replace(/\D/g,"").replace(/^0+$/,"")===""){ err.textContent=T("errCfg"); return; }
   localStorage.setItem("bigodes_name",name);
-  const url = "https://wa.me/"+WHATSAPP_NUMBER.replace(/\D/g,"")+"?text="+encodeURIComponent(buildMessage(name,spot,t));
+  const oid = orderId();
+  const url = "https://wa.me/"+WHATSAPP_NUMBER.replace(/\D/g,"")+"?text="+encodeURIComponent(buildMessage(name,spot,t,oid));
+  logOrder(oid,name,spot,t);
   clearAfterSend();
   window.location.href = url;
 };
@@ -473,9 +476,28 @@ $("#restore").onclick = ()=>{
   if(Date.now()-last.at>LAST_TTL || Object.keys(cart).length){ hideSent(); return; }
   $("#sent").style.display="flex";
 })();
-function buildMessage(name,spot,t){
+/* ============ ESTATÍSTICA (planilha) ============ */
+// Nº do pedido: dia + hora + 2 letras aleatórias, ex.: 2212-1415-K7
+function orderId(){
+  const d=new Date(), z=n=>String(n).padStart(2,"0");
+  return `${z(d.getDate())}${z(d.getMonth()+1)}-${z(d.getHours())}${z(d.getMinutes())}-${Math.random().toString(36).slice(2,4).toUpperCase()}`;
+}
+const catOf = {}; MENU.forEach(c=>c.items.forEach(i=>catOf[i.id]=c.title));
+function logOrder(id,name,spot,t){
+  if(!ORDER_LOG_URL) return;
+  const data = { id, name, spot, lang: LANG_NAME[lang], sub: t.sub, fee: t.fee, total: t.total,
+    gps: geo ? `${geo.lat.toFixed(6)},${geo.lng.toFixed(6)}` : "",
+    items: Object.entries(cart).map(([iid,l])=>({ id: iid, name: byId[iid].n, cat: catOf[iid], q: l.q, p: byId[iid].p, o: (l.o||"").trim() })) };
+  const body = JSON.stringify(data);
+  try{
+    if(navigator.sendBeacon && navigator.sendBeacon(ORDER_LOG_URL, new Blob([body],{type:"text/plain"}))) return;
+  }catch(e){}
+  try{ fetch(ORDER_LOG_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body}); }catch(e){}
+}
+function buildMessage(name,spot,t,oid){
   const L=[];
   L.push(`*Novo pedido — ${STORE_NAME}*`);
+  if(oid) L.push(`Pedido nº ${oid}`);
   L.push(`Cliente: ${name}`);
   if(lang!=="pt") L.push(`Idioma do cliente: ${LANG_NAME[lang]}`);
   if(spot) L.push(`Local: ${spot}`);
