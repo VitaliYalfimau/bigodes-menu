@@ -76,8 +76,12 @@ textarea.f{min-height:60px;resize:vertical}
 .gps{width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1px dashed var(--gold);background:transparent;color:var(--gold2);font-size:15px;font-weight:600;cursor:pointer}
 .gps.ok{border-style:solid;border-color:var(--ok);color:var(--ok)}
 #gpsmsg{font-size:13px;color:var(--mut);margin-top:6px;min-height:18px}
-.age{display:none;margin-top:12px;font-size:14px}
-.age input{width:auto;margin-right:8px;transform:scale(1.3)}
+.age{display:none;margin-top:14px;font-size:15px}
+.age label{display:flex;align-items:center;gap:12px;margin:0;color:var(--txt);cursor:pointer;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);line-height:1.35}
+.age input{appearance:none;-webkit-appearance:none;flex:none;width:36px;height:36px;margin:0;border:2px solid var(--gold);border-radius:8px;background:var(--bg);cursor:pointer;display:grid;place-content:center}
+.age input:checked{background:var(--gold)}
+.age input:checked::after{content:"";width:10px;height:18px;border:solid #241403;border-width:0 4px 4px 0;transform:translateY(-2px) rotate(45deg)}
+.age input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 #send{width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;background:var(--ok);color:#06210f;font-size:17px;font-weight:800;cursor:pointer}
 #err{color:#ff8a80;font-size:18px;font-weight:700;line-height:1.35;margin-top:12px}
 #err:not(:empty){background:rgba(255,82,82,.14);border:2px solid #ff5252;border-radius:12px;padding:12px 14px}
@@ -125,7 +129,7 @@ textarea.f{min-height:60px;resize:vertical}
   <label for="obs" data-i="obs">Observações do pedido</label>
   <textarea class="f" id="obs" data-ip="obsPh" placeholder="Ex.: sem gelo, troco para R$ 100..."></textarea>
 
-  <div class="age" id="age"><label style="display:flex;align-items:center;margin:0;color:var(--txt)"><input type="checkbox" id="ageok"><span data-i="age">Confirmo que tenho 18 anos ou mais (pedido com bebida alcoólica).</span></label></div>
+  <div class="age" id="age"><label><input type="checkbox" id="ageok"><span data-i="age">Confirmo que tenho 18 anos ou mais (pedido com bebida alcoólica).</span></label></div>
 
   <div id="err"></div>
   <button id="send" type="button" data-i="send">Enviar pedido no WhatsApp</button>
