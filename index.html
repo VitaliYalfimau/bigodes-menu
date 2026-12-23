@@ -73,9 +73,18 @@ footer{max-width:720px;margin:24px auto 0;padding:0 16px;color:var(--mut);font-s
 label{display:block;font-size:13px;color:var(--mut);margin:12px 0 4px}
 .f{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:16px;font-family:inherit}
 textarea.f{min-height:60px;resize:vertical}
-.gps{width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1px dashed var(--gold);background:transparent;color:var(--gold2);font-size:15px;font-weight:600;cursor:pointer}
-.gps.ok{border-style:solid;border-color:var(--ok);color:var(--ok)}
-#gpsmsg{font-size:13px;color:var(--mut);margin-top:6px;min-height:18px}
+.gpsbox{margin-top:16px;padding:14px;border:2px solid var(--gold);border-radius:14px;background:rgba(242,169,59,.08)}
+.gpsbox.done{border-color:var(--ok);background:rgba(37,211,102,.07)}
+.gpsbox.bad{border-color:#ff5252}
+.gpsbox .gl{margin:0 0 6px;font-size:17px;font-weight:800;color:var(--gold2)}
+.gpsbox.done .gl{color:var(--ok)}
+.gpsbox .gw{margin:0 0 12px;font-size:14px;line-height:1.4;color:var(--txt)}
+.gps{width:100%;padding:16px 12px;border-radius:12px;border:0;background:var(--gold);color:#241403;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit;animation:gpspulse 1.6s ease-in-out infinite}
+.gps.ok{background:var(--ok);color:#06210f;animation:none}
+@keyframes gpspulse{0%,100%{box-shadow:0 0 0 0 rgba(242,169,59,.6)}50%{box-shadow:0 0 0 8px rgba(242,169,59,0)}}
+@media (prefers-reduced-motion:reduce){.gps{animation:none}}
+#gpsmsg{font-size:14px;color:var(--txt);margin-top:8px;min-height:0;line-height:1.4}
+#gpsmsg:empty{display:none}
 .age{display:none;margin-top:14px;font-size:15px}
 .age label{display:flex;align-items:center;gap:12px;margin:0;color:var(--txt);cursor:pointer;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);line-height:1.35}
 .age input{appearance:none;-webkit-appearance:none;flex:none;width:36px;height:36px;margin:0;border:2px solid var(--gold);border-radius:8px;background:var(--bg);cursor:pointer;display:grid;place-content:center}
@@ -119,12 +128,15 @@ textarea.f{min-height:60px;resize:vertical}
   <label for="name" data-i="name">Seu nome *</label>
   <input class="f" id="name" autocomplete="name" data-ip="namePh" placeholder="Como podemos te chamar?">
 
+  <div class="gpsbox" id="gpsbox">
+    <p class="gl" data-i="gpsL">📍 Sua localização *</p>
+    <p class="gw" data-i="gpsWhy">Importante: com a localização GPS a gente te encontra na praia. Toque no botão abaixo e permita o acesso.</p>
+    <button class="gps" id="gps" type="button">📍 Toque para enviar minha localização</button>
+    <div id="gpsmsg"></div>
+  </div>
+
   <label for="spot" data-i="spot">Onde você está na praia? *</label>
   <input class="f" id="spot" data-ip="spotPh" placeholder="Ex.: guarda-sol azul, mesa 5, perto da escada 2">
-
-  <label data-i="gpsL">Localização GPS (ajuda a te encontrar)</label>
-  <button class="gps" id="gps" type="button">📍 Compartilhar minha localização</button>
-  <div id="gpsmsg"></div>
 
   <label for="obs" data-i="obs">Observações do pedido</label>
   <textarea class="f" id="obs" data-ip="obsPh" placeholder="Ex.: sem gelo, troco para R$ 100..."></textarea>
@@ -213,38 +225,38 @@ const UI = {
  pt:{qrBtn:"🔳 QR code",installBtn:"📲 Salvar na tela inicial",qrTitle:"Aponte a câmera para abrir o cardápio",share:"Compartilhar link",copied:"✅ Link copiado",installTitle:"Salvar o cardápio na tela inicial",instIos:"No Safari, toque em Compartilhar (□↑) e depois em “Adicionar à Tela de Início”.",instOther:"Abra o menu ⋮ do navegador e toque em “Adicionar à tela inicial” ou “Instalar app”.",
   tagline:"Bebidas geladas, momentos incríveis!",foot1:"Cobramos 10% de taxa de serviço. Aceitamos Pix e cartões.",foot2:"Proibida a venda de bebidas alcoólicas para menores de 18 anos. Se beber, não dirija.",
   order:"Seu pedido",name:"Seu nome *",namePh:"Como podemos te chamar?",spot:"Onde você está na praia? *",spotPh:"Ex.: guarda-sol azul, mesa 5, perto da escada 2",
-  gpsL:"Localização GPS (ajuda a te encontrar)",gpsBtn:"📍 Compartilhar minha localização",obs:"Observações do pedido",obsPh:"Ex.: sem gelo, troco para R$ 100...",
+  gpsL:"📍 Sua localização *",gpsWhy:"Importante: com a localização GPS a gente te encontra na praia. Toque no botão abaixo e permita o acesso.",gpsBtn:"📍 Toque para enviar minha localização",obs:"Observações do pedido",obsPh:"Ex.: sem gelo, troco para R$ 100...",
   age:"Confirmo que tenho 18 anos ou mais (pedido com bebida alcoólica).",send:"Enviar pedido no WhatsApp",clear:"Esvaziar carrinho",
   sent:"✅ Pedido enviado. O WhatsApp não abriu?",restore:"Restaurar",close:"Fechar",consult:"Consultar",iceNote:"Reposição de gelo do balde: R$ 5,00",
   view:"Ver pedido",each:"cada",sub:"Subtotal",fee:"Taxa de serviço (10%)",total:"Total",
   errName:"Informe seu nome.",errAge:"Confirme que você tem 18 anos ou mais.",errSpot:"Sem GPS: informe onde você está na praia.",
   errCfg:"Configuração pendente: número de WhatsApp do estabelecimento não definido.",confirmClear:"Esvaziar o carrinho?",
   gpsNo:"Este navegador não suporta GPS.",gpsDenied:"Permissão de localização negada.",gpsTimeout:"Tempo esgotado ao obter o GPS.",gpsFail:"Não foi possível obter o GPS.",
-  gpsGetting:"Obtendo localização…",gpsRetry:"📍 Tentar de novo",gpsHint:"Descreva onde você está no campo acima.",gpsOk:"✅ Localização capturada",acc:"Precisão ≈",
+  gpsGetting:"Obtendo localização…",gpsRetry:"📍 Tentar de novo",gpsHint:"Descreva onde você está no campo abaixo.",gpsOk:"✅ Localização capturada",acc:"Precisão ≈",
   add:"Adicionar",remove:"Remover",title:"Bigode's Cardápio"},
  es:{qrBtn:"🔳 Código QR",installBtn:"📲 Guardar en inicio",qrTitle:"Apunta la cámara para abrir el menú",share:"Compartir enlace",copied:"✅ Enlace copiado",installTitle:"Guardar el menú en la pantalla de inicio",instIos:"En Safari, toca Compartir (□↑) y luego “Agregar a pantalla de inicio”.",instOther:"Abre el menú ⋮ del navegador y toca “Agregar a la pantalla principal” o “Instalar app”.",
   tagline:"¡Bebidas heladas, momentos increíbles!",foot1:"Cobramos 10% de tasa de servicio. Aceptamos Pix y tarjetas.",foot2:"Prohibida la venta de bebidas alcohólicas a menores de 18 años. Si bebes, no conduzcas.",
   order:"Tu pedido",name:"Tu nombre *",namePh:"¿Cómo te llamamos?",spot:"¿Dónde estás en la playa? *",spotPh:"Ej.: sombrilla azul, mesa 5, cerca de la escalera 2",
-  gpsL:"Ubicación GPS (nos ayuda a encontrarte)",gpsBtn:"📍 Compartir mi ubicación",obs:"Observaciones del pedido",obsPh:"Ej.: sin hielo, cambio para R$ 100...",
+  gpsL:"📍 Tu ubicación *",gpsWhy:"Importante: con la ubicación GPS te encontramos en la playa. Toca el botón de abajo y permite el acceso.",gpsBtn:"📍 Toca para enviar mi ubicación",obs:"Observaciones del pedido",obsPh:"Ej.: sin hielo, cambio para R$ 100...",
   age:"Confirmo que tengo 18 años o más (pedido con bebida alcohólica).",send:"Enviar pedido por WhatsApp",clear:"Vaciar carrito",
   sent:"✅ Pedido enviado. ¿No se abrió WhatsApp?",restore:"Restaurar",close:"Cerrar",consult:"Consultar",iceNote:"Reposición de hielo del balde: R$ 5,00",
   view:"Ver pedido",each:"c/u",sub:"Subtotal",fee:"Tasa de servicio (10%)",total:"Total",
   errName:"Escribe tu nombre.",errAge:"Confirma que tienes 18 años o más.",errSpot:"Sin GPS: indica dónde estás en la playa.",
   errCfg:"Configuración pendiente: número de WhatsApp del local no definido.",confirmClear:"¿Vaciar el carrito?",
   gpsNo:"Este navegador no admite GPS.",gpsDenied:"Permiso de ubicación denegado.",gpsTimeout:"Se agotó el tiempo para obtener el GPS.",gpsFail:"No se pudo obtener el GPS.",
-  gpsGetting:"Obteniendo ubicación…",gpsRetry:"📍 Intentar de nuevo",gpsHint:"Describe dónde estás en el campo de arriba.",gpsOk:"✅ Ubicación obtenida",acc:"Precisión ≈",
+  gpsGetting:"Obteniendo ubicación…",gpsRetry:"📍 Intentar de nuevo",gpsHint:"Describe dónde estás en el campo de abajo.",gpsOk:"✅ Ubicación obtenida",acc:"Precisión ≈",
   add:"Agregar",remove:"Quitar",title:"Bigode's Cardápio"},
  ru:{qrBtn:"🔳 QR-код",installBtn:"📲 На главный экран",qrTitle:"Наведите камеру, чтобы открыть меню",share:"Поделиться ссылкой",copied:"✅ Ссылка скопирована",installTitle:"Сохранить меню на главный экран",instIos:"В Safari нажмите «Поделиться» (□↑), затем «На экран „Домой“».",instOther:"Откройте меню ⋮ браузера и выберите «Добавить на главный экран» или «Установить приложение».",
   tagline:"Холодные напитки, незабываемые моменты!",foot1:"Сервисный сбор 10%. Принимаем Pix и карты.",foot2:"Продажа алкоголя лицам младше 18 лет запрещена. Выпил — не садись за руль.",
   order:"Ваш заказ",name:"Ваше имя *",namePh:"Как к вам обращаться?",spot:"Где вы на пляже? *",spotPh:"Напр.: синий зонт, столик 5, у лестницы 2",
-  gpsL:"Геолокация (поможет вас найти)",gpsBtn:"📍 Отправить моё местоположение",obs:"Комментарий к заказу",obsPh:"Напр.: без льда, сдача со 100 R$...",
+  gpsL:"📍 Ваше местоположение *",gpsWhy:"Важно: по GPS мы найдём вас на пляже. Нажмите кнопку ниже и разрешите доступ.",gpsBtn:"📍 Нажмите, чтобы отправить местоположение",obs:"Комментарий к заказу",obsPh:"Напр.: без льда, сдача со 100 R$...",
   age:"Подтверждаю, что мне 18 лет или больше (в заказе есть алкоголь).",send:"Отправить заказ в WhatsApp",clear:"Очистить корзину",
   sent:"✅ Заказ отправлен. WhatsApp не открылся?",restore:"Вернуть",close:"Закрыть",consult:"Уточняйте",iceNote:"Досыпать лёд в ведёрко: R$ 5,00",
   view:"Мой заказ",each:"за шт.",sub:"Сумма",fee:"Сервисный сбор (10%)",total:"Итого",
   errName:"Укажите ваше имя.",errAge:"Подтвердите, что вам 18 лет или больше.",errSpot:"Нет GPS: напишите, где вы на пляже.",
   errCfg:"Не настроено: не указан номер WhatsApp заведения.",confirmClear:"Очистить корзину?",
   gpsNo:"Этот браузер не поддерживает GPS.",gpsDenied:"Доступ к местоположению запрещён.",gpsTimeout:"Не удалось получить GPS: время вышло.",gpsFail:"Не удалось получить GPS.",
-  gpsGetting:"Определяем местоположение…",gpsRetry:"📍 Попробовать снова",gpsHint:"Опишите, где вы, в поле выше.",gpsOk:"✅ Местоположение получено",acc:"Точность ≈",
+  gpsGetting:"Определяем местоположение…",gpsRetry:"📍 Попробовать снова",gpsHint:"Опишите, где вы, в поле ниже.",gpsOk:"✅ Местоположение получено",acc:"Точность ≈",
   add:"Добавить",remove:"Убрать",title:"Bigode's Cardápio"}
 };
 // Tradução do cardápio: id -> [nome, descrição, pergunta]; null = usa o texto em português
@@ -433,8 +445,8 @@ async function doGps(){
   const b=$("#gps"), m=$("#gpsmsg");
   b.textContent=T("gpsGetting"); m.textContent="";
   const r = await getGeo();
-  if(r.err){ geo=null; b.classList.remove("ok"); b.textContent=T("gpsRetry"); gpsErr=r.err; m.textContent=T(r.err)+" "+T("gpsHint"); return false; }
-  geo=r; b.classList.add("ok"); gpsErr=null; b.textContent=T("gpsOk");
+  if(r.err){ geo=null; b.classList.remove("ok"); $("#gpsbox").classList.remove("done"); b.textContent=T("gpsRetry"); gpsErr=r.err; m.textContent=T(r.err)+" "+T("gpsHint"); return false; }
+  geo=r; b.classList.add("ok"); $("#gpsbox").classList.add("done"); $("#gpsbox").classList.remove("bad"); if($("#spot").classList.contains("bad")){ $("#spot").classList.remove("bad"); if(!document.querySelector(".bad")) $("#err").textContent=""; } gpsErr=null; b.textContent=T("gpsOk");
   m.textContent=`${T("acc")} ${r.acc} m`; return true;
 }
 $("#gps").onclick = doGps;
@@ -446,7 +458,7 @@ function showErr(key,field){
   if(field) $(field).classList.add("bad");
   err.scrollIntoView({block:"center",behavior:"smooth"});
 }
-const clearBad = el => { const b=el.closest(".bad"); if(b){ b.classList.remove("bad"); if(!document.querySelector(".bad")) $("#err").textContent=""; } };
+const clearBad = el => { const b=el.closest&&el.closest(".bad"); if(b){ b.classList.remove("bad"); if(el.id==="spot") $("#gpsbox").classList.remove("bad"); if(!document.querySelector(".bad")) $("#err").textContent=""; } };
 document.addEventListener("input",e=>clearBad(e.target));
 document.addEventListener("change",e=>clearBad(e.target));
 $("#send").onclick = async ()=>{
@@ -457,7 +469,7 @@ $("#send").onclick = async ()=>{
   if(t.alc && !$("#ageok").checked){ showErr("errAge","#age"); return; }
   if(!geo && !spot){ // tenta o GPS automaticamente; sem GPS exige a referência manual
     const ok = await doGps();
-    if(!ok){ showErr("errSpot","#spot"); return; }
+    if(!ok){ $("#gpsbox").classList.add("bad"); showErr("errSpot","#spot"); return; }
   }
   if(WHATSAPP_NUMBER.replace(/\D/g,"").replace(/^0+$/,"")===""){ showErr("errCfg"); return; }
   localStorage.setItem("bigodes_name",name);
