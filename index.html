@@ -79,7 +79,10 @@ textarea.f{min-height:60px;resize:vertical}
 .age{display:none;margin-top:12px;font-size:14px}
 .age input{width:auto;margin-right:8px;transform:scale(1.3)}
 #send{width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;background:var(--ok);color:#06210f;font-size:17px;font-weight:800;cursor:pointer}
-#err{color:#ff8a80;font-size:14px;margin-top:10px;min-height:18px}
+#err{color:#ff8a80;font-size:18px;font-weight:700;line-height:1.35;margin-top:12px}
+#err:not(:empty){background:rgba(255,82,82,.14);border:2px solid #ff5252;border-radius:12px;padding:12px 14px}
+.f.bad{border-color:#ff5252;box-shadow:0 0 0 2px rgba(255,82,82,.4)}
+.age.bad{outline:2px solid #ff5252;outline-offset:4px;border-radius:8px}
 .clear{background:none;border:0;color:var(--mut);text-decoration:underline;margin-top:10px;cursor:pointer;font-size:13px}
 </style>
 </head>
@@ -433,17 +436,26 @@ async function doGps(){
 $("#gps").onclick = doGps;
 
 /* ============ ENVIO ============ */
+// Erro grande perto do botão + campo destacado em vermelho (sem pular para o campo, para a mensagem ficar visível)
+function showErr(key,field){
+  const err=$("#err"); err.textContent=T(key);
+  if(field) $(field).classList.add("bad");
+  err.scrollIntoView({block:"center",behavior:"smooth"});
+}
+const clearBad = el => { const b=el.closest(".bad"); if(b){ b.classList.remove("bad"); if(!document.querySelector(".bad")) $("#err").textContent=""; } };
+document.addEventListener("input",e=>clearBad(e.target));
+document.addEventListener("change",e=>clearBad(e.target));
 $("#send").onclick = async ()=>{
-  const err=$("#err"); err.textContent="";
+  const err=$("#err"); err.textContent=""; document.querySelectorAll(".bad").forEach(x=>x.classList.remove("bad"));
   const t=totals(); if(!t.n) return;
   const name=$("#name").value.trim(), spot=$("#spot").value.trim();
-  if(!name){ err.textContent=T("errName"); $("#name").focus(); return; }
-  if(t.alc && !$("#ageok").checked){ err.textContent=T("errAge"); return; }
+  if(!name){ showErr("errName","#name"); return; }
+  if(t.alc && !$("#ageok").checked){ showErr("errAge","#age"); return; }
   if(!geo && !spot){ // tenta o GPS automaticamente; sem GPS exige a referência manual
     const ok = await doGps();
-    if(!ok){ err.textContent=T("errSpot"); $("#spot").focus(); return; }
+    if(!ok){ showErr("errSpot","#spot"); return; }
   }
-  if(WHATSAPP_NUMBER.replace(/\D/g,"").replace(/^0+$/,"")===""){ err.textContent=T("errCfg"); return; }
+  if(WHATSAPP_NUMBER.replace(/\D/g,"").replace(/^0+$/,"")===""){ showErr("errCfg"); return; }
   localStorage.setItem("bigodes_name",name);
   const oid = orderId();
   const url = "https://wa.me/"+WHATSAPP_NUMBER.replace(/\D/g,"")+"?text="+encodeURIComponent(buildMessage(name,spot,t,oid));
